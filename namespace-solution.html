@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>命名空间解决方案</title>
+    <style>
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; }
+        .table-section { margin-bottom: 30px; }
+        .item { padding: 10px; border: 1px solid #ddd; margin: 5px 0; cursor: pointer; }
+        .item:hover { background-color: #f5f5f5; }
+        .folder { background-color: #e8f5e8; }
+        .file { background-color: #fff2e8; }
+        h3 { color: #333; border-bottom: 2px solid #ddd; padding-bottom: 5px; }
+        .namespace-id { font-family: monospace; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>方案2：命名空间解决方案</h1>
+        <p>为不同类型的ID添加前缀，如 <code>folder_1</code>、<code>file_1</code></p>
+        
+        <div class="table-section">
+            <h3>文件夹列表</h3>
+            <div class="item folder" data-namespace-id="folder_1">
+                📁 项目文档 <span class="namespace-id">(folder_1)</span>
+            </div>
+            <div class="item folder" data-namespace-id="folder_2">
+                📁 资源文件 <span class="namespace-id">(folder_2)</span>
+            </div>
+            <div class="item folder" data-namespace-id="folder_3">
+                📁 备份文件 <span class="namespace-id">(folder_3)</span>
+            </div>
+        </div>
+
+        <div class="table-section">
+            <h3>文件列表</h3>
+            <div class="item file" data-namespace-id="file_1">
+                📄 index.html <span class="namespace-id">(file_1)</span>
+            </div>
+            <div class="item file" data-namespace-id="file_2">
+                📄 style.css <span class="namespace-id">(file_2)</span>
+            </div>
+            <div class="item file" data-namespace-id="file_3">
+                📄 script.js <span class="namespace-id">(file_3)</span>
+            </div>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // 方案2：命名空间解决方案
+        class NamespaceHandler {
+            constructor() {
+                this.FOLDER_PREFIX = 'folder_';
+                this.FILE_PREFIX = 'file_';
+                this.initEventListeners();
+            }
+
+            // 生成命名空间ID
+            generateNamespaceId(type, originalId) {
+                const prefix = type === 'folder' ? this.FOLDER_PREFIX : this.FILE_PREFIX;
+                return `${prefix}${originalId}`;
+            }
+
+            // 解析命名空间ID
+            parseNamespaceId(namespaceId) {
+                if (namespaceId.startsWith(this.FOLDER_PREFIX)) {
+                    return {
+                        type: 'folder',
+                        originalId: parseInt(namespaceId.replace(this.FOLDER_PREFIX, ''))
+                    };
+                } else if (namespaceId.startsWith(this.FILE_PREFIX)) {
+                    return {
+                        type: 'file',
+                        originalId: parseInt(namespaceId.replace(this.FILE_PREFIX, ''))
+                    };
+                }
+                return null;
+            }
+
+            // 检查是否为文件夹ID
+            isFolderId(namespaceId) {
+                return namespaceId.startsWith(this.FOLDER_PREFIX);
+            }
+
+            // 检查是否为文件ID
+            isFileId(namespaceId) {
+                return namespaceId.startsWith(this.FILE_PREFIX);
+            }
+
+            // 统一的点击处理函数
+            handleItemClick(event) {
+                const element = event.target.closest('.item');
+                if (!element) return;
+
+                const namespaceId = element.dataset.namespaceId;
+                if (!namespaceId) return;
+
+                const parsed = this.parseNamespaceId(namespaceId);
+                if (!parsed) return;
+
+                this.processItem(namespaceId, parsed, element);
+            }
+
+            // 处理项目的业务逻辑
+            processItem(namespaceId, { type, originalId }, element) {
+                const resultDiv = document.getElementById('result');
+                
+                if (this.isFolderId(namespaceId)) {
+                    resultDiv.innerHTML = `
+                        <h4>点击了文件夹</h4>
+                        <p>命名空间ID: ${namespaceId}</p>
+                        <p>类型: ${type}</p>
+                        <p>原始ID: ${originalId}</p>
+                        <p>操作: 展开文件夹内容...</p>
+                    `;
+                    this.handleFolderAction(originalId, namespaceId);
+                } else if (this.isFileId(namespaceId)) {
+                    resultDiv.innerHTML = `
+                        <h4>点击了文件</h4>
+                        <p>命名空间ID: ${namespaceId}</p>
+                        <p>类型: ${type}</p>
+                        <p>原始ID: ${originalId}</p>
+                        <p>操作: 打开文件...</p>
+                    `;
+                    this.handleFileAction(originalId, namespaceId);
+                }
+            }
+
+            // 文件夹操作处理
+            handleFolderAction(originalId, namespaceId) {
+                console.log(`文件夹操作 - 原始ID: ${originalId}, 命名空间ID: ${namespaceId}`);
+                // 文件夹特定的业务逻辑
+                this.loadFolderContents(originalId);
+            }
+
+            // 文件操作处理
+            handleFileAction(originalId, namespaceId) {
+                console.log(`文件操作 - 原始ID: ${originalId}, 命名空间ID: ${namespaceId}`);
+                // 文件特定的业务逻辑
+                this.openFile(originalId);
+            }
+
+            // 加载文件夹内容
+            loadFolderContents(folderId) {
+                console.log(`加载文件夹内容: ${folderId}`);
+                // API 调用示例
+                // fetch(`/api/folders/${folderId}/contents`)
+            }
+
+            // 打开文件
+            openFile(fileId) {
+                console.log(`打开文件: ${fileId}`);
+                // API 调用示例
+                // fetch(`/api/files/${fileId}`)
+            }
+
+            // 初始化事件监听器
+            initEventListeners() {
+                document.addEventListener('click', (event) => {
+                    this.handleItemClick(event);
+                });
+            }
+
+            // 根据命名空间ID查找元素
+            findElementByNamespaceId(namespaceId) {
+                return document.querySelector(`[data-namespace-id="${namespaceId}"]`);
+            }
+
+            // 获取所有文件夹的命名空间ID
+            getAllFolderIds() {
+                const folderElements = document.querySelectorAll('[data-namespace-id^="folder_"]');
+                return Array.from(folderElements).map(el => el.dataset.namespaceId);
+            }
+
+            // 获取所有文件的命名空间ID
+            getAllFileIds() {
+                const fileElements = document.querySelectorAll('[data-namespace-id^="file_"]');
+                return Array.from(fileElements).map(el => el.dataset.namespaceId);
+            }
+        }
+
+        // 初始化处理器
+        const handler = new NamespaceHandler();
+
+        // 示例使用
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('命名空间解决方案已初始化');
+            
+            // 演示命名空间ID的使用
+            setTimeout(() => {
+                console.log('所有文件夹ID:', handler.getAllFolderIds());
+                console.log('所有文件ID:', handler.getAllFileIds());
+                
+                // 示例：生成和解析命名空间ID
+                const folderNamespaceId = handler.generateNamespaceId('folder', 5);
+                const fileNamespaceId = handler.generateNamespaceId('file', 10);
+                
+                console.log('生成的文件夹命名空间ID:', folderNamespaceId);
+                console.log('生成的文件命名空间ID:', fileNamespaceId);
+                
+                console.log('解析文件夹ID:', handler.parseNamespaceId(folderNamespaceId));
+                console.log('解析文件ID:', handler.parseNamespaceId(fileNamespaceId));
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

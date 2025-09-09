@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据属性解决方案</title>
+    <style>
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; }
+        .table-section { margin-bottom: 30px; }
+        .item { padding: 10px; border: 1px solid #ddd; margin: 5px 0; cursor: pointer; }
+        .item:hover { background-color: #f5f5f5; }
+        .folder { background-color: #f0f8ff; }
+        .file { background-color: #fffacd; }
+        h3 { color: #333; border-bottom: 2px solid #ddd; padding-bottom: 5px; }
+        .item-info { font-size: 0.9em; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>方案3：数据属性解决方案</h1>
+        <p>使用HTML数据属性来区分类型，保持原始ID不变</p>
+        
+        <div class="table-section">
+            <h3>文件夹列表</h3>
+            <div class="item folder" data-id="1" data-type="folder" data-name="系统文档">
+                📁 系统文档
+                <div class="item-info">ID: 1 | 类型: folder</div>
+            </div>
+            <div class="item folder" data-id="2" data-type="folder" data-name="用户手册">
+                📁 用户手册
+                <div class="item-info">ID: 2 | 类型: folder</div>
+            </div>
+            <div class="item folder" data-id="3" data-type="folder" data-name="API文档">
+                📁 API文档
+                <div class="item-info">ID: 3 | 类型: folder</div>
+            </div>
+        </div>
+
+        <div class="table-section">
+            <h3>文件列表</h3>
+            <div class="item file" data-id="1" data-type="file" data-name="main.js" data-size="2048">
+                📄 main.js
+                <div class="item-info">ID: 1 | 类型: file | 大小: 2048 bytes</div>
+            </div>
+            <div class="item file" data-id="2" data-type="file" data-name="utils.js" data-size="1024">
+                📄 utils.js
+                <div class="item-info">ID: 2 | 类型: file | 大小: 1024 bytes</div>
+            </div>
+            <div class="item file" data-id="3" data-type="file" data-name="config.json" data-size="512">
+                📄 config.json
+                <div class="item-info">ID: 3 | 类型: file | 大小: 512 bytes</div>
+            </div>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // 方案3：数据属性解决方案
+        class DataAttributeHandler {
+            constructor() {
+                this.initEventListeners();
+            }
+
+            // 从元素获取完整的项目信息
+            getItemInfo(element) {
+                return {
+                    id: parseInt(element.dataset.id),
+                    type: element.dataset.type,
+                    name: element.dataset.name,
+                    size: element.dataset.size ? parseInt(element.dataset.size) : null
+                };
+            }
+
+            // 统一的点击处理函数
+            handleItemClick(event) {
+                const element = event.target.closest('.item');
+                if (!element) return;
+
+                const itemInfo = this.getItemInfo(element);
+                this.processItem(itemInfo, element);
+            }
+
+            // 处理项目的业务逻辑
+            processItem(itemInfo, element) {
+                const { id, type, name, size } = itemInfo;
+                const resultDiv = document.getElementById('result');
+                
+                if (type === 'folder') {
+                    resultDiv.innerHTML = `
+                        <h4>点击了文件夹</h4>
+                        <p>ID: ${id}</p>
+                        <p>类型: ${type}</p>
+                        <p>名称: ${name}</p>
+                        <p>操作: 展开文件夹 "${name}"...</p>
+                    `;
+                    this.handleFolderClick(itemInfo);
+                } else if (type === 'file') {
+                    resultDiv.innerHTML = `
+                        <h4>点击了文件</h4>
+                        <p>ID: ${id}</p>
+                        <p>类型: ${type}</p>
+                        <p>名称: ${name}</p>
+                        <p>大小: ${size} bytes</p>
+                        <p>操作: 打开文件 "${name}"...</p>
+                    `;
+                    this.handleFileClick(itemInfo);
+                }
+            }
+
+            // 文件夹点击处理
+            handleFolderClick(folderInfo) {
+                console.log('文件夹操作:', folderInfo);
+                
+                // 根据文件夹ID和类型进行特定操作
+                switch (folderInfo.id) {
+                    case 1:
+                        this.loadSystemDocs(folderInfo.id);
+                        break;
+                    case 2:
+                        this.loadUserManual(folderInfo.id);
+                        break;
+                    case 3:
+                        this.loadApiDocs(folderInfo.id);
+                        break;
+                    default:
+                        this.loadGenericFolder(folderInfo.id);
+                }
+            }
+
+            // 文件点击处理
+            handleFileClick(fileInfo) {
+                console.log('文件操作:', fileInfo);
+                
+                // 根据文件类型进行特定操作
+                const fileExtension = this.getFileExtension(fileInfo.name);
+                switch (fileExtension) {
+                    case 'js':
+                        this.openJavaScriptFile(fileInfo);
+                        break;
+                    case 'json':
+                        this.openJsonFile(fileInfo);
+                        break;
+                    default:
+                        this.openGenericFile(fileInfo);
+                }
+            }
+
+            // 获取文件扩展名
+            getFileExtension(filename) {
+                return filename.split('.').pop().toLowerCase();
+            }
+
+            // 文件夹操作方法
+            loadSystemDocs(folderId) {
+                console.log(`加载系统文档文件夹: ${folderId}`);
+            }
+
+            loadUserManual(folderId) {
+                console.log(`加载用户手册文件夹: ${folderId}`);
+            }
+
+            loadApiDocs(folderId) {
+                console.log(`加载API文档文件夹: ${folderId}`);
+            }
+
+            loadGenericFolder(folderId) {
+                console.log(`加载通用文件夹: ${folderId}`);
+            }
+
+            // 文件操作方法
+            openJavaScriptFile(fileInfo) {
+                console.log(`打开JavaScript文件:`, fileInfo);
+                // 可以启动代码编辑器等
+            }
+
+            openJsonFile(fileInfo) {
+                console.log(`打开JSON文件:`, fileInfo);
+                // 可以启动JSON编辑器等
+            }
+
+            openGenericFile(fileInfo) {
+                console.log(`打开通用文件:`, fileInfo);
+            }
+
+            // 初始化事件监听器
+            initEventListeners() {
+                document.addEventListener('click', (event) => {
+                    this.handleItemClick(event);
+                });
+            }
+
+            // 查询方法
+            findItemsByType(type) {
+                return Array.from(document.querySelectorAll(`[data-type="${type}"]`))
+                    .map(element => this.getItemInfo(element));
+            }
+
+            findItemById(id, type = null) {
+                let selector = `[data-id="${id}"]`;
+                if (type) {
+                    selector += `[data-type="${type}"]`;
+                }
+                const element = document.querySelector(selector);
+                return element ? this.getItemInfo(element) : null;
+            }
+
+            findItemsByName(name) {
+                return Array.from(document.querySelectorAll(`[data-name*="${name}"]`))
+                    .map(element => this.getItemInfo(element));
+            }
+
+            // 批量操作
+            processMultipleItems(items, action) {
+                items.forEach(item => {
+                    if (typeof action === 'function') {
+                        action(item);
+                    }
+                });
+            }
+
+            // 获取统计信息
+            getStatistics() {
+                const folders = this.findItemsByType('folder');
+                const files = this.findItemsByType('file');
+                const totalSize = files.reduce((sum, file) => sum + (file.size || 0), 0);
+                
+                return {
+                    folderCount: folders.length,
+                    fileCount: files.length,
+                    totalSize: totalSize,
+                    items: [...folders, ...files]
+                };
+            }
+        }
+
+        // 初始化处理器
+        const handler = new DataAttributeHandler();
+
+        // 示例使用
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('数据属性解决方案已初始化');
+            
+            // 演示查询功能
+            setTimeout(() => {
+                console.log('所有文件夹:', handler.findItemsByType('folder'));
+                console.log('所有文件:', handler.findItemsByType('file'));
+                console.log('ID为1的项目:', handler.findItemById(1));
+                console.log('ID为1的文件夹:', handler.findItemById(1, 'folder'));
+                console.log('ID为1的文件:', handler.findItemById(1, 'file'));
+                console.log('包含"js"的项目:', handler.findItemsByName('js'));
+                console.log('统计信息:', handler.getStatistics());
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
